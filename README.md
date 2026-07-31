@@ -2,7 +2,7 @@
 
 Backend API for **CrowdfundX**, a modern crowdfunding platform. Built with Express.js, MongoDB, and Better Auth.
 
-> **Status:** MVP in development. Phase 1 (project init, MongoDB) and Phase 2 (Better Auth) are done. See `PLAN.md` for the full roadmap.
+> **Status:** MVP in development. Phase 1 (project init, MongoDB), Phase 2 (Better Auth), and Phase 6 (Campaign Module) are done. See `PLAN.md` for the full roadmap.
 
 Related repo: [crowdfunding-client](https://github.com/GajiPH13/crowdfunding-client) (Next.js frontend)
 
@@ -27,10 +27,10 @@ Related repo: [crowdfunding-client](https://github.com/GajiPH13/crowdfunding-cli
 - MongoDB connection utility (`src/lib/db.ts`, lazy-connecting singleton `MongoClient`) + `GET /health` that pings Mongo and degrades gracefully if it's unreachable
 - Global error handler + 404 middleware, consistent `{ success, message }` response shape
 - Auth (`src/lib/auth.ts`, Better Auth mounted at `/api/auth/*`): email/password sign-up/sign-in, Google OAuth (once credentials are set), session cookies, `role` field on users (defaults to `"supporter"`, `admin` role recognized by the `admin` plugin)
+- Campaign model (`src/models/campaign.ts`) + CRUD endpoints (`src/routes/campaigns.ts`): public list (`?creator=<id>` filter) and get-by-id; create/update/delete require auth (`src/middleware/requireAuth.ts`, using Better Auth's server-side `auth.api.getSession`), and update/delete are restricted to the campaign's creator or an `admin`. Input validated with Zod; `ZodError`s are caught by the global error handler and returned as `400` with an `issues` array.
 
 **Planned:**
 
-- Campaign model and CRUD endpoints (GET, POST, PATCH, DELETE)
 - Contribution model and API (create contribution, fetch my contributions)
 - Admin endpoints: list users + update role, list campaigns + delete campaign
 
@@ -49,17 +49,21 @@ src/
     db.ts                   # MongoDB connection utility (native driver)
     auth.ts                 # Better Auth config (Mongo adapter, providers, roles)
   middleware/
-    errorHandler.ts          # ApiError, notFoundHandler, errorHandler
+    errorHandler.ts          # ApiError, notFoundHandler, errorHandler (+ ZodError -> 400)
+    requireAuth.ts            # auth guard using Better Auth's server-side getSession
+  models/
+    campaign.ts                # Campaign interface + campaignsCollection(db) helper
   routes/
     health.ts                # GET /health
-    # campaigns.ts, contributions.ts, admin.ts — added in later phases
+    campaigns.ts               # Campaign CRUD
+    # contributions.ts, admin.ts — added in later phases
 ```
 
 ---
 
-## Data Models (planned)
+## Data Models
 
-**Campaign**
+**Campaign** (done)
 
 | Field          | Description                |
 | -------------- | -------------------------- |
@@ -72,7 +76,7 @@ src/
 | `raisedAmount` | Amount raised so far       |
 | `deadline`     | Campaign deadline          |
 
-**Contribution**
+**Contribution** (planned)
 
 | Field         | Description                        |
 | ------------- | ---------------------------------- |
@@ -118,7 +122,7 @@ npm run format
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | Health        | `GET /health`                                                                                                                                                                                                                     | done    |
 | Auth          | `POST /api/auth/sign-up/email`, `POST /api/auth/sign-in/email`, `POST /api/auth/sign-out`, `GET /api/auth/get-session`, `GET /api/auth/sign-in/social?provider=google` (all of Better Auth's routes are mounted at `/api/auth/*`) | done    |
-| Campaigns     | `GET /campaigns`, `GET /campaigns/:id`, `POST /campaigns`, `PATCH /campaigns/:id`, `DELETE /campaigns/:id`                                                                                                                        | planned |
+| Campaigns     | `GET /campaigns` (optional `?creator=<userId>`), `GET /campaigns/:id`, `POST /campaigns` (auth), `PATCH /campaigns/:id` (creator or admin), `DELETE /campaigns/:id` (creator or admin)                                            | done    |
 | Contributions | `POST /contributions`, `GET /contributions/me`                                                                                                                                                                                    | planned |
 | Admin         | `GET /admin/users`, `PATCH /admin/users/:id`, `GET /admin/campaigns`, `DELETE /admin/campaigns/:id`                                                                                                                               | planned |
 

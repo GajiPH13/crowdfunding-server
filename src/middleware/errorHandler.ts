@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import { ZodError } from "zod";
 
 export class ApiError extends Error {
   status: number;
@@ -15,6 +16,11 @@ export function notFoundHandler(req: Request, res: Response) {
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function errorHandler(err: unknown, req: Request, res: Response, next: NextFunction) {
+  if (err instanceof ZodError) {
+    res.status(400).json({ success: false, message: "Invalid input", issues: err.issues });
+    return;
+  }
+
   const status = err instanceof ApiError ? err.status : 500;
   const message = err instanceof Error ? err.message : "Internal server error";
 
