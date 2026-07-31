@@ -1,4 +1,6 @@
 {
-  "buildCommand": "echo 'no build needed for the serverless function'",
+  "framework": null,
+  "buildCommand": "mkdir -p public && echo 'placeholder -- see api/index.ts, all routes are rewritten there' > public/.keep",
+  "outputDirectory": "public",
   "rewrites": [{ "source": "/(.*)", "destination": "/api" }]
 }
