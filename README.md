@@ -2,7 +2,7 @@
 
 Backend API for **CrowdfundX**, a modern crowdfunding platform. Built with Express.js, MongoDB, and Better Auth.
 
-> **Status:** MVP in development. Phase 1 (project init, MongoDB), Phase 2 (Better Auth), and Phase 6 (Campaign Module) are done. See `PLAN.md` for the full roadmap.
+> **Status:** MVP in development. Phase 1 (project init, MongoDB), Phase 2 (Better Auth), Phase 6 (Campaign Module), and Phase 7 (Contributions) are done. See `PLAN.md` for the full roadmap.
 
 Related repo: [crowdfunding-client](https://github.com/GajiPH13/crowdfunding-client) (Next.js frontend)
 
@@ -27,11 +27,11 @@ Related repo: [crowdfunding-client](https://github.com/GajiPH13/crowdfunding-cli
 - MongoDB connection utility (`src/lib/db.ts`, lazy-connecting singleton `MongoClient`) + `GET /health` that pings Mongo and degrades gracefully if it's unreachable
 - Global error handler + 404 middleware, consistent `{ success, message }` response shape
 - Auth (`src/lib/auth.ts`, Better Auth mounted at `/api/auth/*`): email/password sign-up/sign-in, Google OAuth (once credentials are set), session cookies, `role` field on users (defaults to `"supporter"`, `admin` role recognized by the `admin` plugin)
-- Campaign model (`src/models/campaign.ts`) + CRUD endpoints (`src/routes/campaigns.ts`): public list (`?creator=<id>` filter) and get-by-id; create/update/delete require auth (`src/middleware/requireAuth.ts`, using Better Auth's server-side `auth.api.getSession`), and update/delete are restricted to the campaign's creator or an `admin`. Input validated with Zod; `ZodError`s are caught by the global error handler and returned as `400` with an `issues` array.
+- Campaign model (`src/models/campaign.ts`) + CRUD endpoints (`src/routes/campaigns.ts`): public list (`?creator=<id>` filter) and get-by-id; create/update/delete require auth (`src/middleware/requireAuth.ts`, using Better Auth's server-side `auth.api.getSession`), and update/delete are restricted to the campaign's creator or an `admin`. Input validated with Zod; `ZodError`s are caught by the global error handler and returned as `400` with an `issues` array. Any authenticated user can create a campaign — the "Creator" role is just a UI hint, not an authorization gate (campaign approval isn't in MVP scope per PLAN.md).
+- Contribution model (`src/models/contribution.ts`) + API (`src/routes/contributions.ts`): `POST /contributions` (auth) inserts a contribution **and** increments the campaign's `raisedAmount` inside a MongoDB transaction (`session.withTransaction`), so the two writes can't go out of sync; `GET /contributions/me` (auth) uses a `$lookup` aggregation to return each contribution with its campaign's title/category/etc. already joined in.
 
 **Planned:**
 
-- Contribution model and API (create contribution, fetch my contributions)
 - Admin endpoints: list users + update role, list campaigns + delete campaign
 
 Full task-by-task breakdown lives in [`PLAN.md`](../PLAN.md).
@@ -53,10 +53,12 @@ src/
     requireAuth.ts            # auth guard using Better Auth's server-side getSession
   models/
     campaign.ts                # Campaign interface + campaignsCollection(db) helper
+    contribution.ts             # Contribution interface + contributionsCollection(db) helper
   routes/
     health.ts                # GET /health
     campaigns.ts               # Campaign CRUD
-    # contributions.ts, admin.ts — added in later phases
+    contributions.ts            # create contribution (transaction), fetch my contributions
+    # admin.ts — added in a later phase
 ```
 
 ---
@@ -76,14 +78,14 @@ src/
 | `raisedAmount` | Amount raised so far       |
 | `deadline`     | Campaign deadline          |
 
-**Contribution** (planned)
+**Contribution** (done)
 
-| Field         | Description                        |
-| ------------- | ---------------------------------- |
-| `campaignId`  | Reference to the campaign          |
-| `supporterId` | Reference to the contributing user |
-| `amount`      | Contribution amount                |
-| `createdAt`   | Timestamp                          |
+| Field         | Description                            |
+| ------------- | -------------------------------------- |
+| `campaignId`  | Reference to the campaign (`ObjectId`) |
+| `supporterId` | Reference to the contributing user     |
+| `amount`      | Contribution amount                    |
+| `createdAt`   | Timestamp                              |
 
 ---
 
@@ -123,7 +125,7 @@ npm run format
 | Health        | `GET /health`                                                                                                                                                                                                                     | done    |
 | Auth          | `POST /api/auth/sign-up/email`, `POST /api/auth/sign-in/email`, `POST /api/auth/sign-out`, `GET /api/auth/get-session`, `GET /api/auth/sign-in/social?provider=google` (all of Better Auth's routes are mounted at `/api/auth/*`) | done    |
 | Campaigns     | `GET /campaigns` (optional `?creator=<userId>`), `GET /campaigns/:id`, `POST /campaigns` (auth), `PATCH /campaigns/:id` (creator or admin), `DELETE /campaigns/:id` (creator or admin)                                            | done    |
-| Contributions | `POST /contributions`, `GET /contributions/me`                                                                                                                                                                                    | planned |
+| Contributions | `POST /contributions` (auth), `GET /contributions/me` (auth)                                                                                                                                                                      | done    |
 | Admin         | `GET /admin/users`, `PATCH /admin/users/:id`, `GET /admin/campaigns`, `DELETE /admin/campaigns/:id`                                                                                                                               | planned |
 
 State-changing auth requests (sign-in, sign-out, etc.) require an `Origin` header matching `CORS_ORIGIN` — this is Better Auth's CSRF protection, and browsers send it automatically.

@@ -8,6 +8,7 @@ import type { Auth } from "./lib/auth.js";
 import { env } from "./lib/env.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { createCampaignsRouter } from "./routes/campaigns.js";
+import { createContributionsRouter } from "./routes/contributions.js";
 import { healthRouter } from "./routes/health.js";
 
 export function createApp(auth: Auth) {
@@ -29,6 +30,7 @@ export function createApp(auth: Auth) {
 
   app.use("/health", healthRouter);
   app.use("/campaigns", createCampaignsRouter(auth));
+  app.use("/contributions", createContributionsRouter(auth));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
