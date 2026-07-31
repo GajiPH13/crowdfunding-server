@@ -2,7 +2,7 @@
 
 Backend API for **CrowdfundX**, a modern crowdfunding platform. Built with Express.js, MongoDB, and Better Auth.
 
-> **Status:** MVP in development. This repo is currently pre-scaffold — no code has been generated yet. This README describes the planned architecture and setup from the project roadmap (`PLAN.md`) so it's ready to follow once implementation starts.
+> **Status:** MVP in development. Phase 1 (project init, MongoDB) and Phase 2 (Better Auth) are done. See `PLAN.md` for the full roadmap.
 
 Related repo: [crowdfunding-client](https://github.com/GajiPH13/crowdfunding-client) (Next.js frontend)
 
@@ -10,41 +10,49 @@ Related repo: [crowdfunding-client](https://github.com/GajiPH13/crowdfunding-cli
 
 ## Tech Stack
 
-- Express.js
-- MongoDB
-- Better Auth (MongoDB adapter, JWT handled by Better Auth)
-- TypeScript
+- Express.js 5
+- MongoDB (native `mongodb` driver — no Mongoose/ODM)
+- Better Auth (`@better-auth/mongo-adapter`, email/password, Google OAuth, `admin` plugin for roles)
+- TypeScript (ESM, `NodeNext`)
 - CORS
 - Helmet
 - Morgan
 
 ---
 
-## Planned Features
+## Features
 
-- Auth routes: register, login, logout, session, current user (email/password + Google OAuth, session cookies, user roles)
-- MongoDB connection utility + health check endpoint
+**Done:**
+
+- MongoDB connection utility (`src/lib/db.ts`, lazy-connecting singleton `MongoClient`) + `GET /health` that pings Mongo and degrades gracefully if it's unreachable
+- Global error handler + 404 middleware, consistent `{ success, message }` response shape
+- Auth (`src/lib/auth.ts`, Better Auth mounted at `/api/auth/*`): email/password sign-up/sign-in, Google OAuth (once credentials are set), session cookies, `role` field on users (defaults to `"supporter"`, `admin` role recognized by the `admin` plugin)
+
+**Planned:**
+
 - Campaign model and CRUD endpoints (GET, POST, PATCH, DELETE)
 - Contribution model and API (create contribution, fetch my contributions)
 - Admin endpoints: list users + update role, list campaigns + delete campaign
-- Global error handler middleware
 
 Full task-by-task breakdown lives in [`PLAN.md`](../PLAN.md).
 
 ---
 
-## Project Structure (planned)
-
-Feature-based architecture. Exact folder layout will be finalized during scaffolding (`PLAN.md` Task 3); expect roughly:
+## Project Structure
 
 ```text
 src/
-  routes/         # auth, campaigns, contributions, admin, health
-  controllers/    # route handlers
-  models/         # Campaign, Contribution, User (via Better Auth)
-  middleware/     # error handler, auth guards
-  lib/            # MongoDB connection utility
-  types/          # shared TypeScript types
+  app.ts                    # Express app: middleware, Better Auth mount, routes
+  index.ts                  # entry point: connects Mongo, then starts the server
+  lib/
+    env.ts                  # loads .env / .env.local, exposes typed config
+    db.ts                   # MongoDB connection utility (native driver)
+    auth.ts                 # Better Auth config (Mongo adapter, providers, roles)
+  middleware/
+    errorHandler.ts          # ApiError, notFoundHandler, errorHandler
+  routes/
+    health.ts                # GET /health
+    # campaigns.ts, contributions.ts, admin.ts — added in later phases
 ```
 
 ---
@@ -77,38 +85,44 @@ src/
 
 ## Getting Started
 
-> Setup commands below are the standard commands for this stack; they will apply once the project is scaffolded (`PLAN.md` Phase 1, Tasks 3–4).
-
 ```bash
 npm install
-npm run dev      # start dev server
-npm run build    # production build
+cp .env.example .env.local   # then fill in MONGODB_URI, BETTER_AUTH_SECRET, etc.
+npm run dev      # start dev server (tsx watch)
+npm run build    # compile to dist/
+npm run start    # run the compiled build
+npm run lint
+npm run format
 ```
 
 ---
 
 ## Environment Variables
 
-| Variable               | Description                                     |
-| ---------------------- | ----------------------------------------------- |
-| `PORT`                 | Port the API listens on                         |
-| `MONGODB_URI`          | MongoDB connection string                       |
-| `BETTER_AUTH_SECRET`   | Better Auth session secret                      |
-| `GOOGLE_CLIENT_ID`     | Google OAuth client ID                          |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret                      |
-| `CORS_ORIGIN`          | Allowed origin(s) for CORS (the client app URL) |
+| Variable               | Description                                                                                                                                                |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | Port the API listens on                                                                                                                                    |
+| `NODE_ENV`             | `development` / `production`                                                                                                                               |
+| `MONGODB_URI`          | MongoDB connection string — **include a database name** (e.g. `/crowdfundx`) so this project doesn't share collections with other data on the same cluster |
+| `BETTER_AUTH_SECRET`   | Better Auth session secret (32+ random chars; generate with `openssl rand -base64 32`)                                                                     |
+| `BETTER_AUTH_URL`      | Base URL of this API, e.g. `http://localhost:4000`                                                                                                         |
+| `GOOGLE_CLIENT_ID`     | Google OAuth client ID (leave blank to disable Google login)                                                                                               |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret                                                                                                                                 |
+| `CORS_ORIGIN`          | Allowed origin for CORS + Better Auth trusted origin (the client app URL)                                                                                  |
 
 ---
 
-## API Reference (planned)
+## API Reference
 
-| Resource      | Endpoints                                                                                                  |
-| ------------- | ---------------------------------------------------------------------------------------------------------- |
-| Health        | `GET /health`                                                                                              |
-| Auth          | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/session`, `GET /auth/me`        |
-| Campaigns     | `GET /campaigns`, `GET /campaigns/:id`, `POST /campaigns`, `PATCH /campaigns/:id`, `DELETE /campaigns/:id` |
-| Contributions | `POST /contributions`, `GET /contributions/me`                                                             |
-| Admin         | `GET /admin/users`, `PATCH /admin/users/:id`, `GET /admin/campaigns`, `DELETE /admin/campaigns/:id`        |
+| Resource      | Endpoints                                                                                                                                                                                                                         | Status  |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Health        | `GET /health`                                                                                                                                                                                                                     | done    |
+| Auth          | `POST /api/auth/sign-up/email`, `POST /api/auth/sign-in/email`, `POST /api/auth/sign-out`, `GET /api/auth/get-session`, `GET /api/auth/sign-in/social?provider=google` (all of Better Auth's routes are mounted at `/api/auth/*`) | done    |
+| Campaigns     | `GET /campaigns`, `GET /campaigns/:id`, `POST /campaigns`, `PATCH /campaigns/:id`, `DELETE /campaigns/:id`                                                                                                                        | planned |
+| Contributions | `POST /contributions`, `GET /contributions/me`                                                                                                                                                                                    | planned |
+| Admin         | `GET /admin/users`, `PATCH /admin/users/:id`, `GET /admin/campaigns`, `DELETE /admin/campaigns/:id`                                                                                                                               | planned |
+
+State-changing auth requests (sign-in, sign-out, etc.) require an `Origin` header matching `CORS_ORIGIN` — this is Better Auth's CSRF protection, and browsers send it automatically.
 
 ---
 

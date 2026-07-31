@@ -1,18 +1,25 @@
+import { toNodeHandler } from "better-auth/node";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 import morgan from "morgan";
 
+import type { Auth } from "./lib/auth.js";
 import { env } from "./lib/env.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { healthRouter } from "./routes/health.js";
 
-export function createApp() {
+export function createApp(auth: Auth) {
   const app = express();
 
   app.use(helmet());
-  app.use(cors({ origin: env.corsOrigin }));
+  app.use(cors({ origin: env.corsOrigin, credentials: true }));
   app.use(morgan(env.nodeEnv === "development" ? "dev" : "combined"));
+
+  // Better Auth reads the raw request body itself, so its handler must be
+  // mounted before express.json() consumes the stream.
+  app.all("/api/auth/*splat", toNodeHandler(auth));
+
   app.use(express.json());
 
   app.get("/", (_req, res) => {
