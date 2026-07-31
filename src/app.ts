@@ -5,6 +5,7 @@ import morgan from "morgan";
 
 import { env } from "./lib/env.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
+import { healthRouter } from "./routes/health.js";
 
 export function createApp() {
   const app = express();
@@ -17,6 +18,8 @@ export function createApp() {
   app.get("/", (_req, res) => {
     res.json({ success: true, message: "CrowdfundX API is running" });
   });
+
+  app.use("/health", healthRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
