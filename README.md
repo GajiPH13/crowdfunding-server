@@ -130,7 +130,8 @@ npm run format
 | Auth          | `POST /api/auth/sign-up/email`, `POST /api/auth/sign-in/email`, `POST /api/auth/sign-out`, `GET /api/auth/get-session`, `GET /api/auth/sign-in/social?provider=google` (all of Better Auth's routes are mounted at `/api/auth/*`) | done    |
 | Campaigns     | `GET /campaigns` (optional `?creator=<userId>`), `GET /campaigns/:id`, `POST /campaigns` (auth), `PATCH /campaigns/:id` (creator or admin), `DELETE /campaigns/:id` (creator or admin)                                            | done    |
 | Contributions | `POST /contributions` (auth), `GET /contributions/me` (auth)                                                                                                                                                                      | done    |
-| Admin         | `GET /admin/users`, `PATCH /admin/users/:id`, `GET /admin/campaigns`, `DELETE /admin/campaigns/:id`                                                                                                                               | planned |
+| Admin         | Users list/role-change use Better Auth's own admin-plugin routes (`GET /api/auth/admin/list-users`, `POST /api/auth/admin/set-role`); campaign management reuses `GET /campaigns` / `DELETE /campaigns/:id` above                | done    |
+| Analytics     | `GET /analytics` (admin only) — summary stats, raised-by-category, 30-day raised-over-time series, top 6 campaigns by raisedAmount                                                                                              | done    |
 
 State-changing auth requests (sign-in, sign-out, etc.) require an `Origin` header matching `CORS_ORIGIN` — this is Better Auth's CSRF protection, and browsers send it automatically.
 
