@@ -41,9 +41,13 @@ Full task-by-task breakdown lives in [`PLAN.md`](../PLAN.md).
 ## Project Structure
 
 ```text
+api/
+  index.ts                  # Vercel serverless entrypoint — lazy-builds the same
+                             # Express app (createApp/createAuth/getMongoClient),
+                             # cached across warm invocations
 src/
   app.ts                    # Express app: middleware, Better Auth mount, routes
-  index.ts                  # entry point: connects Mongo, then starts the server
+  index.ts                  # local-dev entry point: connects Mongo, then app.listen()
   lib/
     env.ts                  # loads .env / .env.local, exposes typed config
     db.ts                   # MongoDB connection utility (native driver)
@@ -140,10 +144,24 @@ Backend-relevant phases from `PLAN.md`:
 2. Better Auth — install with MongoDB adapter, email/password + Google OAuth, session cookies, roles; auth routes
 3. Campaign Module — model + CRUD API
 4. Contributions — model + API
-5. Admin — users and campaign management endpoints
-6. Deployment — Railway or Render
+5. Admin — users and campaign management endpoints (no new server code — Better Auth's own `admin` plugin routes + the existing campaign endpoints cover it)
+6. Deployment — **Vercel** (done; PLAN.md originally suggested Railway/Render, but the user explicitly asked for both repos on Vercel — see the Deployment section below for why that needed `api/index.ts`)
 
 **Future (Phase 2, not in MVP):** Stripe payments, credits system, notifications, withdrawals, campaign approval, reports, email notifications.
+
+---
+
+## Deployment
+
+Live: **https://crowdfunding-server-three.vercel.app**
+
+Deployed as a Vercel serverless function, not a persistent process — see `api/index.ts`. It lazily builds the same Express app (`createApp`/`createAuth`/`getMongoClient`) used by local dev, caching the result in a module-level `Promise` so warm invocations reuse the same Mongo connection instead of reconnecting every request. `vercel.json` rewrites every path to that one function; Express does its own internal routing from there, unchanged.
+
+`src/index.ts` (the `app.listen(...)` entrypoint used by `npm run dev`/`npm start`) is untouched — both entrypoints share the same `createApp`/`createAuth`/`db.ts` code, they just start it differently.
+
+Production env vars (`vercel env ls` / Vercel dashboard → Settings → Environment Variables): all of the ones in the table above, plus `BETTER_AUTH_URL` set to this server's own URL and `CORS_ORIGIN` set to the deployed client's URL (https://crowdfunding-client-beta.vercel.app). Vercel's build runs `npm run build` (`tsc`) by default for a detected Express project — that output isn't actually used (only `api/index.ts` is, compiled separately by Vercel's own function bundler), so `vercel.json`'s `buildCommand` is overridden to skip it.
+
+**Google OAuth in production:** the Google Cloud Console OAuth client's Authorized redirect URIs must include `https://crowdfunding-server-three.vercel.app/api/auth/callback/google`, or Google sign-in will fail with a redirect_uri_mismatch error. This has to be added manually in Google Cloud Console — it can't be set via Vercel.
 
 ---
 
