@@ -10,24 +10,24 @@ Related repo: [crowdfunding-client](https://github.com/GajiPH13/crowdfunding-cli
 
 ## Tech Stack
 
-* Express.js
-* MongoDB
-* Better Auth (MongoDB adapter, JWT handled by Better Auth)
-* TypeScript
-* CORS
-* Helmet
-* Morgan
+- Express.js
+- MongoDB
+- Better Auth (MongoDB adapter, JWT handled by Better Auth)
+- TypeScript
+- CORS
+- Helmet
+- Morgan
 
 ---
 
 ## Planned Features
 
-* Auth routes: register, login, logout, session, current user (email/password + Google OAuth, session cookies, user roles)
-* MongoDB connection utility + health check endpoint
-* Campaign model and CRUD endpoints (GET, POST, PATCH, DELETE)
-* Contribution model and API (create contribution, fetch my contributions)
-* Admin endpoints: list users + update role, list campaigns + delete campaign
-* Global error handler middleware
+- Auth routes: register, login, logout, session, current user (email/password + Google OAuth, session cookies, user roles)
+- MongoDB connection utility + health check endpoint
+- Campaign model and CRUD endpoints (GET, POST, PATCH, DELETE)
+- Contribution model and API (create contribution, fetch my contributions)
+- Admin endpoints: list users + update role, list campaigns + delete campaign
+- Global error handler middleware
 
 Full task-by-task breakdown lives in [`PLAN.md`](../PLAN.md).
 
@@ -53,25 +53,25 @@ src/
 
 **Campaign**
 
-| Field | Description |
-|---|---|
-| `title` | Campaign title |
-| `description` | Campaign description |
-| `category` | Campaign category |
-| `goal` | Funding goal |
-| `image` | Campaign image |
-| `creator` | Reference to creating user |
-| `raisedAmount` | Amount raised so far |
-| `deadline` | Campaign deadline |
+| Field          | Description                |
+| -------------- | -------------------------- |
+| `title`        | Campaign title             |
+| `description`  | Campaign description       |
+| `category`     | Campaign category          |
+| `goal`         | Funding goal               |
+| `image`        | Campaign image             |
+| `creator`      | Reference to creating user |
+| `raisedAmount` | Amount raised so far       |
+| `deadline`     | Campaign deadline          |
 
 **Contribution**
 
-| Field | Description |
-|---|---|
-| `campaignId` | Reference to the campaign |
+| Field         | Description                        |
+| ------------- | ---------------------------------- |
+| `campaignId`  | Reference to the campaign          |
 | `supporterId` | Reference to the contributing user |
-| `amount` | Contribution amount |
-| `createdAt` | Timestamp |
+| `amount`      | Contribution amount                |
+| `createdAt`   | Timestamp                          |
 
 ---
 
@@ -89,26 +89,26 @@ npm run build    # production build
 
 ## Environment Variables
 
-| Variable | Description |
-|---|---|
-| `PORT` | Port the API listens on |
-| `MONGODB_URI` | MongoDB connection string |
-| `BETTER_AUTH_SECRET` | Better Auth session secret |
-| `GOOGLE_CLIENT_ID` | Google OAuth client ID |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
-| `CORS_ORIGIN` | Allowed origin(s) for CORS (the client app URL) |
+| Variable               | Description                                     |
+| ---------------------- | ----------------------------------------------- |
+| `PORT`                 | Port the API listens on                         |
+| `MONGODB_URI`          | MongoDB connection string                       |
+| `BETTER_AUTH_SECRET`   | Better Auth session secret                      |
+| `GOOGLE_CLIENT_ID`     | Google OAuth client ID                          |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret                      |
+| `CORS_ORIGIN`          | Allowed origin(s) for CORS (the client app URL) |
 
 ---
 
 ## API Reference (planned)
 
-| Resource | Endpoints |
-|---|---|
-| Health | `GET /health` |
-| Auth | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/session`, `GET /auth/me` |
-| Campaigns | `GET /campaigns`, `GET /campaigns/:id`, `POST /campaigns`, `PATCH /campaigns/:id`, `DELETE /campaigns/:id` |
-| Contributions | `POST /contributions`, `GET /contributions/me` |
-| Admin | `GET /admin/users`, `PATCH /admin/users/:id`, `GET /admin/campaigns`, `DELETE /admin/campaigns/:id` |
+| Resource      | Endpoints                                                                                                  |
+| ------------- | ---------------------------------------------------------------------------------------------------------- |
+| Health        | `GET /health`                                                                                              |
+| Auth          | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/session`, `GET /auth/me`        |
+| Campaigns     | `GET /campaigns`, `GET /campaigns/:id`, `POST /campaigns`, `PATCH /campaigns/:id`, `DELETE /campaigns/:id` |
+| Contributions | `POST /contributions`, `GET /contributions/me`                                                             |
+| Admin         | `GET /admin/users`, `PATCH /admin/users/:id`, `GET /admin/campaigns`, `DELETE /admin/campaigns/:id`        |
 
 ---
 
@@ -129,11 +129,11 @@ Backend-relevant phases from `PLAN.md`:
 
 ## Development Conventions
 
-* TypeScript everywhere, strict mode.
-* Feature-based architecture.
-* Validate all inputs with Zod.
-* Return consistent API response shapes.
-* One task at a time, no TODOs left in completed work.
-* Ensure the API builds and lints cleanly before moving to the next task.
+- TypeScript everywhere, strict mode.
+- Feature-based architecture.
+- Validate all inputs with Zod.
+- Return consistent API response shapes.
+- One task at a time, no TODOs left in completed work.
+- Ensure the API builds and lints cleanly before moving to the next task.
 
 See [`PLAN.md`](../PLAN.md) for the full AI coding guidelines and definition of done.
