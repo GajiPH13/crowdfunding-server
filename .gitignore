@@ -1,6 +1,7 @@
 node_modules
 dist
 *.tsbuildinfo
+.vercel
 
 # env files (can opt-in for committing if needed)
 .env*
@@ -9,3 +10,6 @@ dist
 # misc
 .DS_Store
 npm-debug.log*
+
+.vercel
+.env*

@@ -1,0 +1,4 @@
+{
+  "buildCommand": "echo 'no build needed for the serverless function'",
+  "rewrites": [{ "source": "/(.*)", "destination": "/api" }]
+}

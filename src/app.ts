@@ -1,8 +1,16 @@
 import { toNodeHandler } from "better-auth/node";
 import cors from "cors";
-import express from "express";
-import helmet from "helmet";
+import express, { type RequestHandler } from "express";
+import helmetImport from "helmet";
 import morgan from "morgan";
+
+// helmet's declaration resolves inconsistently depending on the environment's
+// module resolution (works locally, fails Vercel's isolated function
+// type-check with "has no call signatures"). Cast through unknown to sidestep
+// the resolution mismatch rather than fight it.
+const helmet = helmetImport as unknown as (
+  options?: Record<string, unknown>,
+) => RequestHandler;
 
 import type { Auth } from "./lib/auth.js";
 import { env } from "./lib/env.js";
