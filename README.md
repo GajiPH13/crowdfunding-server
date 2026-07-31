@@ -163,6 +163,8 @@ Production env vars (`vercel env ls` / Vercel dashboard → Settings → Environ
 
 **Google OAuth in production:** the Google Cloud Console OAuth client's Authorized redirect URIs must include `https://crowdfunding-server-three.vercel.app/api/auth/callback/google`, or Google sign-in will fail with a redirect_uri_mismatch error. This has to be added manually in Google Cloud Console — it can't be set via Vercel.
 
+**Cross-domain session cookie:** client and server are on unrelated domains in production, so `src/lib/auth.ts` sets `advanced.defaultCookieAttributes: { sameSite: "none", secure: true }` when `NODE_ENV=production` — Better Auth's default `SameSite=Lax` is silently dropped on cross-site `fetch`/XHR calls (only sent on top-level navigations), which broke session checks immediately after login. Scoped to production only, since `localhost:3000` → `localhost:4000` is same-site and doesn't need it. This can't be verified with `curl` (it doesn't enforce `SameSite`) — only a real browser session will show the bug.
+
 ---
 
 ## Development Conventions
